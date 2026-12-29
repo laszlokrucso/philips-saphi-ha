@@ -1,4 +1,4 @@
-"""SAPHI TV state and explicit volume controls; no inferred power/source API."""
+"""SAPHI reported state and explicit power/volume controls."""
 
 from homeassistant.components.media_player import (
     MediaPlayerDeviceClass,
@@ -30,6 +30,9 @@ class SaphiMediaPlayer(SaphiEntity, MediaPlayerEntity):
     _attr_name = None
     _attr_entity_category = None
     _attr_translation_key = None
+    # This firmware can retain Standby after a remote wake. HA should expose
+    # both explicit power actions, rather than a toggle based on that report.
+    _attr_assumed_state = True
 
     def __init__(self, coordinator: SaphiCoordinator) -> None:
         super().__init__(coordinator, "media_player")
@@ -62,7 +65,15 @@ class SaphiMediaPlayer(SaphiEntity, MediaPlayerEntity):
             features |= MediaPlayerEntityFeature.VOLUME_SET | MediaPlayerEntityFeature.VOLUME_MUTE
         if self.coordinator.api.supports_write("input/key"):
             features |= MediaPlayerEntityFeature.VOLUME_STEP
+        if self.coordinator.api.supports_write("powerstate"):
+            features |= MediaPlayerEntityFeature.TURN_ON | MediaPlayerEntityFeature.TURN_OFF
         return features
+
+    async def async_turn_on(self) -> None:
+        await self.coordinator.async_power_command(True)
+
+    async def async_turn_off(self) -> None:
+        await self.coordinator.async_power_command(False)
 
     @property
     def volume_level(self) -> float | None:

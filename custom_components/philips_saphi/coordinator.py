@@ -17,7 +17,14 @@ from homeassistant.helpers.update_coordinator import (
 
 from .api import SaphiApi
 from .commands import SaphiCommands, VolumeAction
-from .const import DOMAIN, POLL_INTERVAL, STANDBY_INTERVAL
+from .const import (
+    CONF_WAKE_ADDRESS,
+    CONF_WAKE_MAC,
+    DEFAULT_WAKE_ADDRESS,
+    DOMAIN,
+    POLL_INTERVAL,
+    STANDBY_INTERVAL,
+)
 from .exceptions import (
     CommandNotReady,
     CommandQueueFull,
@@ -30,6 +37,7 @@ from .exceptions import (
 )
 from .models import Snapshot
 from .poller import SaphiPoller
+from .wake import normalize_mac, normalize_wake_address
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,6 +53,13 @@ class SaphiCoordinator(DataUpdateCoordinator[Snapshot]):
         expected_device_id: str,
     ) -> None:
         self.api = api
+        self.device_id = expected_device_id
+        self.device_name = entry.title
+        raw_mac = entry.options.get(CONF_WAKE_MAC, "")
+        self.wake_mac = normalize_mac(raw_mac) if raw_mac else None
+        self.wake_address = normalize_wake_address(
+            entry.options.get(CONF_WAKE_ADDRESS, DEFAULT_WAKE_ADDRESS)
+        )
         self.poller = SaphiPoller(api, expected_device_id)
         self.commands = SaphiCommands(self.poller)
         self.owns_api = False
@@ -100,6 +115,53 @@ class SaphiCoordinator(DataUpdateCoordinator[Snapshot]):
         )
         if not self._communication_stopped:
             self.async_update_listeners()
+
+    @property
+    def can_wake(self) -> bool:
+        return bool(
+            self.wake_mac
+            and not self._communication_stopped
+            and not self.api.closed
+            and self._fatal_error is None
+            and self.api.supports_write("powerstate")
+        )
+
+    async def async_power_command(self, on: bool) -> None:
+        try:
+            if self._communication_stopped or self._fatal_error is not None:
+                raise CommandNotReady("TV communication is stopped")
+            snapshot = await self.commands.async_power(
+                on, wake_mac=self.wake_mac, wake_address=self.wake_address
+            )
+        except (CommandNotReady, CommandQueueFull) as error:
+            raise ServiceValidationError(
+                str(error), translation_domain=DOMAIN, translation_key="power_not_ready"
+            ) from None
+        except asyncio.CancelledError:
+            if (
+                self.api.available is False or self.api.needs_verification
+            ) and not self._communication_stopped:
+                self._command_failed(SaphiError("Power command interrupted"))
+            raise
+        except SaphiError as error:
+            if isinstance(error, UnsupportedProfile):
+                self._fatal_error = str(error)
+            self._command_failed(error)
+            raise HomeAssistantError(
+                "Power command failed; it will not be automatically repeated.",
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+            ) from None
+        self.update_interval = timedelta(
+            seconds=POLL_INTERVAL if snapshot.power == "On" else STANDBY_INTERVAL
+        )
+        self.async_set_updated_data(snapshot)
+        if (snapshot.power == "On") != on:
+            raise HomeAssistantError(
+                "The TV has not confirmed the requested power state; no command is retried.",
+                translation_domain=DOMAIN,
+                translation_key="power_not_confirmed",
+            )
 
     async def async_volume_command(
         self, action: VolumeAction, value: float | bool | None = None
@@ -158,6 +220,8 @@ class SaphiCoordinator(DataUpdateCoordinator[Snapshot]):
                 else None,
                 "fatal_profile_error": self._fatal_error is not None,
                 "pending_commands": self.commands.pending,
+                "network_wake_configured": self.wake_mac is not None,
+                "power_state_is_reported": True,
             },
             "last_valid_snapshot": {
                 "power": snapshot.power,

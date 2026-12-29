@@ -35,7 +35,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry[SaphiCoordin
     api.reset_endpoint_blocks()
     coordinator = SaphiCoordinator(hass, entry, api, entry.data[CONF_DEVICE_ID])
     try:
-        await coordinator.async_config_entry_first_refresh()
+        try:
+            await coordinator.async_config_entry_first_refresh()
+        except ConfigEntryNotReady:
+            from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+
+            # A configured wake button must survive a HA restart while the TV
+            # sleeps. Protocol/identity errors never take this fallback.
+            if not coordinator.wake_mac or not isinstance(
+                coordinator.last_exception, UpdateFailedUnreachable
+            ):
+                raise
         entry.runtime_data = coordinator
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except BaseException:
@@ -44,7 +54,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry[SaphiCoordin
         await coordinator.async_shutdown()
         raise
     coordinator.owns_api = True
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry[SaphiCoordinator]) -> bool:

@@ -55,6 +55,8 @@ async def test_primary_entity_and_cached_properties(local_hass, tv_server):
             MediaPlayerEntityFeature.VOLUME_SET
             | MediaPlayerEntityFeature.VOLUME_MUTE
             | MediaPlayerEntityFeature.VOLUME_STEP
+            | MediaPlayerEntityFeature.TURN_ON
+            | MediaPlayerEntityFeature.TURN_OFF
         )
         await coordinator.async_shutdown()
 
@@ -145,13 +147,21 @@ async def test_post_404_disables_only_affected_media_features(local_hass, tv_ser
         tv.post_status = 404
         with pytest.raises(HomeAssistantError):
             await entity.async_mute_volume(True)
-        assert entity.supported_features == MediaPlayerEntityFeature.VOLUME_STEP
+        assert entity.supported_features == (
+            MediaPlayerEntityFeature.VOLUME_STEP
+            | MediaPlayerEntityFeature.TURN_ON
+            | MediaPlayerEntityFeature.TURN_OFF
+        )
         assert coordinator._fatal_error is None
         clock.advance(61)
         await coordinator.async_refresh()
         assert entity.available
         assert entity.volume_level == pytest.approx(17 / 60)
-        assert entity.supported_features == MediaPlayerEntityFeature.VOLUME_STEP
+        assert entity.supported_features == (
+            MediaPlayerEntityFeature.VOLUME_STEP
+            | MediaPlayerEntityFeature.TURN_ON
+            | MediaPlayerEntityFeature.TURN_OFF
+        )
         await coordinator.async_shutdown()
 
 

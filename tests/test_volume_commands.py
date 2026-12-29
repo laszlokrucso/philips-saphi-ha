@@ -131,13 +131,13 @@ def test_native_volume_uses_range_and_defined_rounding(level, expected):
     assert VolumeInfo(17, 10, 30, False).native_level(level) == expected
 
 
-async def test_only_volume_writes_are_allowed(tv_server):
+async def test_unimplemented_or_combined_writes_are_rejected(tv_server):
     tv = VolumeTv()
     async with tv_server(tv.handler) as (api, _):
         poller, commands = await prepare(api)
         before = api.request_count
         for endpoint, body in [
-            ("powerstate", {"powerstate": "Standby"}),
+            ("powerstate", {"powerstate": "Off"}),
             ("input/key", {"key": "Standby"}),
             ("input/key", {"key": "Mute"}),
             ("audio/volume", {"current": 20, "muted": False}),

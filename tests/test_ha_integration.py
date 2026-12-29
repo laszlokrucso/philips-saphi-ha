@@ -154,7 +154,9 @@ async def test_successful_setup_and_unload_use_actual_ha_coordinator(local_hass,
             ),
         ):
             assert await async_setup_entry(local_hass, entry)
-            forward.assert_awaited_once_with(entry, ("media_player", "binary_sensor", "sensor"))
+            forward.assert_awaited_once_with(
+                entry, ("media_player", "binary_sensor", "sensor", "button")
+            )
             assert api.request_count == 3
             assert await async_unload_entry(local_hass, entry)
         assert api.closed

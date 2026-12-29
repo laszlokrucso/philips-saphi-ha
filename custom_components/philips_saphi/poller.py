@@ -51,7 +51,7 @@ class SaphiPoller:
 
     async def _async_poll_locked(self) -> Snapshot:
         if self.api.system is None or self.api.available is not True:
-            await self.api.async_get_system()
+            await self.async_verify_identity()
         assert self.api.system is not None
         if self.api.system.device_id != self._expected_device_id:
             raise UnsupportedProfile("Device identity changed; reconfiguration is required")
@@ -62,6 +62,12 @@ class SaphiPoller:
         self._last_full_update = monotonic()
         self.api.mark_cycle_success()
         return snapshot
+
+    async def async_verify_identity(self) -> None:
+        """Caller holds operation_lock for explicit power operations."""
+        system = await self.api.async_get_system()
+        if system.device_id != self._expected_device_id:
+            raise UnsupportedProfile("Device identity changed; reconfiguration is required")
 
     async def async_close(self, *, close_api: bool = True) -> None:
         self._closed = True

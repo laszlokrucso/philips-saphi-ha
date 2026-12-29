@@ -1,13 +1,15 @@
 # Philips SAPHI – Home Assistant integráció
 
-**Állapot: M2 media player fejlesztői változat, 0.2.0.**
+**Állapot: 0.3.0 – hangerővezérlés és explicit be-/kikapcsolás.**
 
-A hangerővezérlés helyben, szimulált TV-n tesztelt. A 0.2.0 változattal valódi
-TV-n írási teszt nem történt; ehhez külön projektgazdai jóváhagyás szükséges.
+A projektgazda a 0.2.0 hangerőállítását, fel/le léptetését és némítását a saját
+HA-telepítésén működőnek igazolta. A 0.3.0 saját kliensével ezután sikeres,
+távirányító nélküli fizikai ki-/bekapcsolási próba történt: 35 másodperces
+készenlét után célzott WoL és explicit On parancs, 10/10 sikeres HTTP-kérés.
 
-A projekt önálló, minimális JointSpace API-kliensre épül. Nem használja a
-`ha-philipsjs` könyvtárat. A forráskód a projektmappában van; a működő Home
-Assistantba nem történt telepítés vagy konfigurációmódosítás.
+A projekt önálló, minimális JointSpace API-kliensre épül, `ha-philipsjs`
+függőség nélkül. A 0.3.0 a helyi projektben készült; az asszisztens a működő
+Home Assistant telepítését és konfigurációját nem módosította.
 
 GitHub: [laszlokrucso/philips-saphi-ha](https://github.com/laszlokrucso/philips-saphi-ha).
 
@@ -23,9 +25,23 @@ A repó saját tárolóként adható hozzá a HA Marketplace felületén:
 5. Bekapcsolt TV mellett Beállítások → Eszközök és szolgáltatások → Integráció
    hozzáadása → Philips SAPHI; add meg a TV helyi címét.
 
-Elsőként az állapotot és a diagnosztikai entitásokat ellenőrizd. A hangerő-
-és némításgombok már írnak a TV-re; írási hardverteszt csak külön jóváhagyás
-után következik. A GitHubra feltöltés önmagában nem telepít semmit a HA-ba.
+A már telepített integráció frissítése után indítsd újra a HA-t. A hálózati
+ébresztést az integráció Beállítások/Configure felületén lehet megadni:
+
+- **TV MAC-címe:** a TV aktív, WoWLAN-képes Wi-Fi vagy Ethernet interfésze.
+- **Ébresztési IPv4-cím:** a TV alhálózatának broadcast címe; az általános
+  `255.255.255.255` több hálózati adapter/VLAN mellett nem feltétlenül jut el
+  a TV-hez. A célzott címhez a tényleges hálózati maszkot kell használni.
+- A TV menüjében a **Bekapcsolás Wi-Fi-vel (WoWLAN)** legyen engedélyezve.
+
+Üres MAC mellett nincs UDP ébresztés; HTTP-n csak az elérhető TV vezérelhető.
+Beállított MAC mellett megjelenik egy külön **Bekapcsolás** gomb. Ezt használd,
+ha az API alvása miatt a media player `unavailable`. Ez a gomb beállított MAC
+mellett egy készenlét alatti HA-újraindítás után is használható. Egy ébresztés
+legfeljebb 90 másodpercig tarthat, beleértve a korábbi hiba miatti várakozást;
+nincs automatikus ismétlés. A beállítások mentése önmagában nem ébreszt.
+
+A GitHubra feltöltés önmagában nem telepít semmit a HA-ba.
 
 Régebbi HACS-on az Egyéni tárolók alatt ugyanez a GitHub-cím használható,
 Integráció kategóriával. A támogatott minimum HA-verzió 2026.12.3.
@@ -35,14 +51,20 @@ Integráció kategóriával. A támogatott minimum HA-verzió 2026.12.3.
 - Kézi hozzáadás a HA konfigurációs felületén IP-címmel vagy helyi hostnévvel.
 - Jelenleg egyetlen profil: HTTP, 1925-ös port, API 6, Linux, pairing `none`.
 - Egy elsődleges media player: olvasott tápállapot, aktuális hangerő/némítás,
-  explicit hangerőállítás, némítás/visszaállítás és natív hangerőléptetés.
+  explicit hangerőállítás, némítás/visszaállítás, natív hangerőléptetés és
+  célállapotot megadó be-/kikapcsolás.
 - Egy kliens és kommunikációs zár feloldott helyi IP-címenként; ugyanazt a
   klienst használja a konfigurációs folyamat és a futó integráció.
 - Automatikusan csak `GET /6/system`, `GET /6/powerstate`, `GET /6/audio/volume`.
 - Kizárólag explicit parancsra `POST /6/audio/volume` egyetlen `current` vagy
   `muted` mezővel; `POST /6/input/key` kizárólag VolumeUp/VolumeDown kulccsal.
+- Explicit `POST /6/powerstate` csak On vagy Standby célállapottal. Nincs
+  Standby gomb-toggle, és a kérést nem hagyjuk el a jelentett állapot alapján.
+- Kifejezett bekapcsoláskor, beállított MAC mellett egyetlen saját UDP
+  magic packet a megadott helyi cím 9-es portjára, majd 8 s várakozás,
+  eszközazonosító-ellenőrzés, explicit On és állapot-visszaolvasás.
 - A parancs és a polling teljes művelete is soros. Legfeljebb nyolc aktív/várakozó
-  hangerőparancs lehet; a további parancsot hibaüzenettel visszautasítjuk.
+  parancs lehet; a további parancsot hibaüzenettel visszautasítjuk.
 - Parancs után 2 másodperces összevonási ablakban kért power/volume olvasás
   frissíti a kijelzett állapotot. Nincs optimista hangerő- vagy némításállapot.
 - 60 másodperces alapfrissítés, kérések között legalább 500 ms szünet.
@@ -59,15 +81,18 @@ Integráció kategóriával. A támogatott minimum HA-verzió 2026.12.3.
 - Újrakonfiguráláskor csak azonos eszközazonosító mellett módosítható a cím.
 - Unload és HA-leállítás megszakítja a futó ciklust, és tiltja a további I/O-t.
 
-**A teljes M2 még nincs elfogadva.** A bekapcsolás, készenlétbe küldés,
-bemenetlekérdezés és bemenetváltás ezen a modellen nincs kellően igazolva,
-ezért nincs hozzájuk implementált vezérlés vagy támogatást jelző feature flag.
-A remote, Ambilight és további platformok későbbi mérföldkövek.
+A bemenetlekérdezés, bemenetváltás, remote, Ambilight és további platformok
+későbbi mérföldkövek; ez a változat ezekhez nem hirdet támogatást.
 
-A HA 2026.12.3 media player állapotai között nincs külön standby enum.
-Érvényes `Standby`/`StandbyKeep`/`Off` válasz `off` állapotot jelent, míg
-kommunikációs hiba `unavailable` állapotot. A nyers powerstate megmarad a
-diagnosztikában. Lejátszási állapotot, alkalmazást és bemenetet nem találunk ki.
+A HA 2026.12.3 nem rendelkezik külön standby állapottal. A media player a
+TV jelentett `powerstate` értékét jeleníti meg (`Standby`/`StandbyKeep`/`Off`
+-> `off`), kommunikációs hibánál `unavailable`. **A jelentett tápállapot
+bizonyos távirányítós visszakapcsolás után Standby maradhat látható kép
+mellett.** Emiatt az entitás `assumed_state`, és mindig explicit célállapotot
+küldünk; a hibás jelentésből nem keletkezhet ellenkező irányú gomb-toggle.
+Az explicit Bekapcsolás a jelentett állapotot is helyreállítja a vizsgált TV-n.
+Lejátszási szünetet nem tekintünk készenlétnek. A képernyő fizikai állapotát
+nem ígérjük biztosan követni; lejátszást, alkalmazást és bemenetet nem találunk ki.
 
 ## A megfigyelt TV viselkedése
 
@@ -120,8 +145,10 @@ POST-timeout vagy megszakítás esetén a végrehajtás bizonytalan; automatikus
 újraküldés nincs. Üres, JSON-objektum vagy ismert szöveges OK nyugtát fogadunk
 el; más válasz hibát jelent. Egy HTTP-nyugta önmagában nem állapotigazolás.
 
-A vezérlés friss, teljes, bekapcsolt állapotot igényel. Két percnél régebbi
-teljes állapot alapján, vagy kommunikációs hiba után nem küld parancsot.
+A hangerővezérlés friss, teljes, bekapcsoltnak jelentett állapotot igényel. Két percnél régebbi
+teljes állapot alapján, vagy kommunikációs hiba után nem küld hangerőparancsot.
+Az explicit tápvezérlés saját eszközazonosító-ellenőrzést és visszaolvasást végez;
+a HTTP backoffot hálózati ébresztés után is betartja.
 Gyors egymás utáni mute/unmute kérést nem hagyunk el egy még nem frissült
 cache miatt. A hangerőállítás nem ír mute mezőt, a mute nem ír hangerőt.
 
@@ -151,11 +178,16 @@ objektumokat használnak. Nem csatlakoznak valódi TV-hez vagy HA-szerverhez,
 és nem indítják el a felhasználó Home Assistantját. A HA-adaptertesztekhez
 a `ha-test` fejlesztői függőség szükséges; hiányában az a tesztmodul kimarad.
 
-## Következő elfogadási lépés
+## Elfogadás és korlátok
 
-A hangerőírás/némítás/léptetés célzott hardverpróbája külön jóváhagyást igényel.
-A valódi HA-ba történő telepítés és konfigurációmódosítás is külön
-projektgazdai jóváhagyáshoz kötött. Egyik művelet sem történt meg az M2
-fejlesztése során.
+A hangerőfunkciókat a projektgazda a telepített HA-ban igazolta. A helyi
+0.3.0 saját kliensével végzett 51 másodperces ciklus fizikai ki- és
+bekapcsolását távirányító használata nélkül szintén megerősítette.
+Ez 35 másodperces készenlétre vonatkozó eredmény; többórás készenlét,
+áramtalanítás, más router vagy más firmware viselkedése nincs igazolva.
+A hálózati ébresztés a HA tényleges hálózati elérésétől is függ.
+
+A 0.3.0 HA-telepítését és a konfiguráció megadását a projektgazda végezheti;
+az asszisztens ezeket külön engedély nélkül nem végzi el.
 A kiadási licenc még nincs kijelölve; a repó jelenleg nem ad külön
-újrafelhasználási licencet. A 0.2.0 fejlesztői változat, nem teljes M2 kiadás.
+újrafelhasználási licencet. Részletek: [kapcsolási mérési jegyzet](docs/POWER.md).

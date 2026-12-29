@@ -1,4 +1,4 @@
-"""JointSpace reads and explicit volume commands through one guarded path."""
+"""JointSpace reads and explicit volume/power targets through one guarded path."""
 
 import asyncio
 import json
@@ -100,6 +100,17 @@ class SaphiApi:
         self.power = await self._read("powerstate", parse_power)
         return self.power
 
+    async def async_set_power(self, on: bool) -> bool:
+        """Explicit targets only: reported standby can persist after remote wake.
+
+        Never replace this with an input/key Standby toggle or skip the write
+        based on the reported state. That state can disagree with the screen.
+        """
+        if type(on) is not bool:
+            raise ValueError("Power target must be a boolean")
+        await self._post("powerstate", {"powerstate": "On" if on else "Standby"})
+        return True
+
     async def async_get_volume(self) -> VolumeInfo:
         self.volume = await self._read("audio/volume", VolumeInfo.parse)
         return self.volume
@@ -155,6 +166,12 @@ class SaphiApi:
         await self._request("POST", endpoint, lambda _data: None, payload=payload)
 
     def _validate_write(self, endpoint: str, payload: dict[str, Any] | None) -> None:
+        if endpoint == "powerstate":
+            if self.available is not True or self.system is None:
+                raise CommandNotReady("Read and validate the TV identity before power control")
+            if payload not in ({"powerstate": "On"}, {"powerstate": "Standby"}):
+                raise ValueError("Only explicit On and Standby power targets are supported")
+            return
         if self.available is not True or self.power != "On" or self.volume is None:
             raise CommandNotReady("A successful on-state and volume reading are required")
         if endpoint == "input/key" and payload in ({"key": "VolumeUp"}, {"key": "VolumeDown"}):

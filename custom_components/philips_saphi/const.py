@@ -2,7 +2,7 @@
 
 DOMAIN = "philips_saphi"
 NAME = "Philips SAPHI"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 API_VERSION = 6
 PORT = 1925
 REQUEST_TIMEOUT = 5.0
@@ -14,9 +14,15 @@ STANDBY_INTERVAL = 120
 BACKOFF = (60, 120, 300)
 MAX_RESPONSE_BYTES = 65536
 HISTORY_SIZE = 64
-PLATFORMS = ("media_player", "binary_sensor", "sensor")
+PLATFORMS = ("media_player", "binary_sensor", "sensor", "button")
 CONF_DEVICE_ID = "device_id"
+CONF_WAKE_MAC = "wake_mac"
+CONF_WAKE_ADDRESS = "wake_address"
+DEFAULT_WAKE_ADDRESS = "255.255.255.255"
+WAKE_DELAY = 8.0
+MAX_WAKE_WAIT = 90.0
+POWER_SETTLE_DELAY = 2.0
 ALLOWED_ENDPOINTS = frozenset({"system", "powerstate", "audio/volume"})
-ALLOWED_WRITES = frozenset({"audio/volume", "input/key"})
+ALLOWED_WRITES = frozenset({"audio/volume", "input/key", "powerstate"})
 MAX_PENDING_COMMANDS = 8
 MAX_POWER_AGE = 120

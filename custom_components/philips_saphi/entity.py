@@ -15,12 +15,13 @@ class SaphiEntity(CoordinatorEntity[SaphiCoordinator]):
     def __init__(self, coordinator: SaphiCoordinator, key: str) -> None:
         super().__init__(coordinator)
         system = coordinator.api.system
-        assert system is not None
-        self._attr_unique_id = f"{system.device_id}_{key}"
+        device_id = coordinator.device_id
+        name = system.name if system else coordinator.device_name
+        self._attr_unique_id = f"{device_id}_{key}"
         self._attr_translation_key = key
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, system.device_id)},
+            identifiers={(DOMAIN, device_id)},
             manufacturer="Philips",
-            name=system.name,
-            model=system.name,
+            name=name,
+            model=name,
         )

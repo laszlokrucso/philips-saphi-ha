@@ -3,10 +3,17 @@
 from typing import Any
 
 import probatio as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_HOST
+from homeassistant.core import callback
 
-from .const import CONF_DEVICE_ID, DOMAIN
+from .const import (
+    CONF_DEVICE_ID,
+    CONF_WAKE_ADDRESS,
+    CONF_WAKE_MAC,
+    DEFAULT_WAKE_ADDRESS,
+    DOMAIN,
+)
 from .exceptions import (
     CooldownActive,
     HttpError,
@@ -16,12 +23,18 @@ from .exceptions import (
 )
 from .models import SystemInfo, normalize_host
 from .runtime import async_get_api
+from .wake import normalize_mac, normalize_wake_address
 
 
 class PhilipsSaphiConfigFlow(ConfigFlow, domain=DOMAIN):
     """A single system GET validates the profile and obtains the identity."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        return SaphiOptionsFlow()
 
     async def _validate(self, host: str) -> SystemInfo:
         api = await async_get_api(self.hass, host)
@@ -91,5 +104,42 @@ class PhilipsSaphiConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=vol.Schema({vol.Required(CONF_HOST, default=entry.data[CONF_HOST]): str}),
+            errors=errors,
+        )
+
+
+class SaphiOptionsFlow(OptionsFlow):
+    """Store optional wake settings locally; never send a test packet here."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                raw_mac = user_input.get(CONF_WAKE_MAC, "").strip()
+                mac = normalize_mac(raw_mac) if raw_mac else ""
+            except ValueError, AttributeError:
+                errors[CONF_WAKE_MAC] = "invalid_mac"
+            try:
+                address = normalize_wake_address(
+                    user_input.get(CONF_WAKE_ADDRESS, DEFAULT_WAKE_ADDRESS)
+                )
+            except ValueError:
+                errors[CONF_WAKE_ADDRESS] = "invalid_wake_address"
+            if not errors:
+                return self.async_create_entry(
+                    title="", data={CONF_WAKE_MAC: mac, CONF_WAKE_ADDRESS: address}
+                )
+        options = self.config_entry.options
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_WAKE_MAC, default=options.get(CONF_WAKE_MAC, "")): str,
+                    vol.Required(
+                        CONF_WAKE_ADDRESS,
+                        default=options.get(CONF_WAKE_ADDRESS, DEFAULT_WAKE_ADDRESS),
+                    ): str,
+                }
+            ),
             errors=errors,
         )

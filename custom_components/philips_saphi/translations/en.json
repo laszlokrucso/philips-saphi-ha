@@ -43,6 +43,11 @@
       "last_success": {
         "name": "Last successful communication"
       }
+    },
+    "button": {
+      "wake": {
+        "name": "Turn on"
+      }
     }
   },
   "exceptions": {
@@ -57,6 +62,28 @@
     },
     "command_failed": {
       "message": "The TV command failed and its result may be unknown. It will not be automatically repeated."
+    },
+    "power_not_ready": {
+      "message": "Power control is not ready. Wait for the previous operation to be verified and the communication cooldown to end."
+    },
+    "power_not_confirmed": {
+      "message": "The TV has not confirmed the requested power state. No additional command was sent."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Network wake",
+        "description": "Enable WoWLAN on the TV. Enter the MAC of its active network interface. Leave the MAC empty to disable network wake. With multiple networks, enter the broadcast address of the TV subnet. Saving sends no command to the TV.",
+        "data": {
+          "wake_mac": "TV MAC address (optional)",
+          "wake_address": "Wake IPv4 address"
+        }
+      }
+    },
+    "error": {
+      "invalid_mac": "Enter a valid unicast MAC address.",
+      "invalid_wake_address": "Enter a local IPv4 address or 255.255.255.255."
     }
   }
 }
