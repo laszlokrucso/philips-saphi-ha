@@ -117,6 +117,10 @@ class SaphiCoordinator(DataUpdateCoordinator[Snapshot]):
             self.async_update_listeners()
 
     @property
+    def communication_active(self) -> bool:
+        return not self._communication_stopped and not self.api.closed and self._fatal_error is None
+
+    @property
     def can_wake(self) -> bool:
         return bool(
             self.wake_mac
@@ -164,7 +168,7 @@ class SaphiCoordinator(DataUpdateCoordinator[Snapshot]):
             )
 
     async def async_volume_command(
-        self, action: VolumeAction, value: float | bool | None = None
+        self, action: VolumeAction, value: float | bool | str | None = None
     ) -> None:
         try:
             if self._communication_stopped or self._fatal_error is not None:
@@ -172,7 +176,13 @@ class SaphiCoordinator(DataUpdateCoordinator[Snapshot]):
             await self.commands.async_execute(action, value)
         except ValueError as error:
             raise ServiceValidationError(
-                str(error), translation_domain=DOMAIN, translation_key="invalid_volume_command"
+                str(error),
+                translation_domain=DOMAIN,
+                translation_key=(
+                    "invalid_remote_command"
+                    if action is VolumeAction.KEY
+                    else "invalid_volume_command"
+                ),
             ) from None
         except CommandNotReady as error:
             raise ServiceValidationError(

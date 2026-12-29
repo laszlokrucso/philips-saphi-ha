@@ -1,6 +1,12 @@
 # Philips SAPHI – Home Assistant integráció
 
-**Állapot: 0.3.0 – hangerővezérlés és explicit be-/kikapcsolás.**
+**Állapot: 0.4.0 – nyomógombok, távirányító és explicit tápvezérlés.**
+
+Új: 46 külön nyomógomb és egy HA remote entitás. Navigáció, számok, színek,
+csatornaléptetés, lejátszás, menük, felirat és további távirányítógombok.
+Használat és korlátok: [távirányító leírása](docs/REMOTE.md).
+Az új gombok helyi szimulált tesztekkel ellenőrzöttek, fizikai hatásuk még
+nincs mind igazolva ezen a TV-n.
 
 A projektgazda a 0.2.0 hangerőállítását, fel/le léptetését és némítását a saját
 HA-telepítésén működőnek igazolta. A 0.3.0 saját kliensével ezután sikeres,
@@ -57,7 +63,7 @@ Integráció kategóriával. A támogatott minimum HA-verzió 2026.12.3.
   klienst használja a konfigurációs folyamat és a futó integráció.
 - Automatikusan csak `GET /6/system`, `GET /6/powerstate`, `GET /6/audio/volume`.
 - Kizárólag explicit parancsra `POST /6/audio/volume` egyetlen `current` vagy
-  `muted` mezővel; `POST /6/input/key` kizárólag VolumeUp/VolumeDown kulccsal.
+  `muted` mezővel; `POST /6/input/key` a dokumentált 46 gomb valamelyikével.
 - Explicit `POST /6/powerstate` csak On vagy Standby célállapottal. Nincs
   Standby gomb-toggle, és a kérést nem hagyjuk el a jelentett állapot alapján.
 - Kifejezett bekapcsoláskor, beállított MAC mellett egyetlen saját UDP
@@ -81,8 +87,8 @@ Integráció kategóriával. A támogatott minimum HA-verzió 2026.12.3.
 - Újrakonfiguráláskor csak azonos eszközazonosító mellett módosítható a cím.
 - Unload és HA-leállítás megszakítja a futó ciklust, és tiltja a további I/O-t.
 
-A bemenetlekérdezés, bemenetváltás, remote, Ambilight és további platformok
-későbbi mérföldkövek; ez a változat ezekhez nem hirdet támogatást.
+A közvetlen HDMI-választás és Ambilight színvezérlés későbbi feladat.
+A Source és AmbilightOnOff távirányítógomb ebben a változatban már elérhető.
 
 A HA 2026.12.3 nem rendelkezik külön standby állapottal. A media player a
 TV jelentett `powerstate` értékét jeleníti meg (`Standby`/`StandbyKeep`/`Off`

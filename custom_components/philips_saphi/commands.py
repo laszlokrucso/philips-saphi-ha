@@ -28,6 +28,7 @@ class VolumeAction(StrEnum):
     MUTE = "mute"
     UP = "up"
     DOWN = "down"
+    KEY = "key"
 
 
 class SaphiCommands:
@@ -43,7 +44,9 @@ class SaphiCommands:
     def pending(self) -> int:
         return len(self._tasks)
 
-    async def async_execute(self, action: VolumeAction, value: float | bool | None = None) -> None:
+    async def async_execute(
+        self, action: VolumeAction, value: float | bool | str | None = None
+    ) -> None:
         if self._closed:
             raise ClientClosed("Commands unloaded")
         action = VolumeAction(action)
@@ -76,6 +79,8 @@ class SaphiCommands:
                     if value is not None:
                         raise ValueError("Volume step does not accept a value")
                     await api.async_volume_up()
+                elif action is VolumeAction.KEY:
+                    await api.async_send_key(value)
                 else:
                     if value is not None:
                         raise ValueError("Volume step does not accept a value")

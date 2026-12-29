@@ -21,6 +21,7 @@ from .const import (
     HISTORY_SIZE,
     MAX_RESPONSE_BYTES,
     PORT,
+    REMOTE_KEYS,
     REQUEST_GAP,
     REQUEST_TIMEOUT,
 )
@@ -141,6 +142,11 @@ class SaphiApi:
     async def async_volume_down(self) -> None:
         await self._post("input/key", {"key": "VolumeDown"})
 
+    async def async_send_key(self, key: str) -> None:
+        if not isinstance(key, str) or key not in REMOTE_KEYS:
+            raise ValueError("Unsupported remote key")
+        await self._post("input/key", {"key": key})
+
     def mark_cycle_success(self) -> None:
         """Only a complete cycle resets backoff, not its first successful GET."""
         self._failures = 0
@@ -174,7 +180,13 @@ class SaphiApi:
             return
         if self.available is not True or self.power != "On" or self.volume is None:
             raise CommandNotReady("A successful on-state and volume reading are required")
-        if endpoint == "input/key" and payload in ({"key": "VolumeUp"}, {"key": "VolumeDown"}):
+        if (
+            endpoint == "input/key"
+            and isinstance(payload, dict)
+            and set(payload) == {"key"}
+            and isinstance(payload["key"], str)
+            and payload["key"] in REMOTE_KEYS
+        ):
             return
         if endpoint == "audio/volume" and isinstance(payload, dict):
             if set(payload) == {"muted"} and type(payload["muted"]) is bool:

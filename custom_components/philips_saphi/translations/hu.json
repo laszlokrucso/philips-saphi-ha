@@ -47,6 +47,152 @@
     "button": {
       "wake": {
         "name": "Bekapcsolás"
+      },
+      "power_off": {
+        "name": "Kikapcsolás"
+      },
+      "key_back": {
+        "name": "Vissza"
+      },
+      "key_find": {
+        "name": "Keresés"
+      },
+      "key_redcolour": {
+        "name": "Piros"
+      },
+      "key_greencolour": {
+        "name": "Zöld"
+      },
+      "key_yellowcolour": {
+        "name": "Sárga"
+      },
+      "key_bluecolour": {
+        "name": "Kék"
+      },
+      "key_home": {
+        "name": "Kezdőképernyő"
+      },
+      "key_volumeup": {
+        "name": "Hangerő fel"
+      },
+      "key_volumedown": {
+        "name": "Hangerő le"
+      },
+      "key_mute": {
+        "name": "Némítás váltása"
+      },
+      "key_options": {
+        "name": "Opciók"
+      },
+      "key_dot": {
+        "name": "Pont"
+      },
+      "key_digit0": {
+        "name": "Szám 0"
+      },
+      "key_digit1": {
+        "name": "Szám 1"
+      },
+      "key_digit2": {
+        "name": "Szám 2"
+      },
+      "key_digit3": {
+        "name": "Szám 3"
+      },
+      "key_digit4": {
+        "name": "Szám 4"
+      },
+      "key_digit5": {
+        "name": "Szám 5"
+      },
+      "key_digit6": {
+        "name": "Szám 6"
+      },
+      "key_digit7": {
+        "name": "Szám 7"
+      },
+      "key_digit8": {
+        "name": "Szám 8"
+      },
+      "key_digit9": {
+        "name": "Szám 9"
+      },
+      "key_info": {
+        "name": "Információ"
+      },
+      "key_cursorup": {
+        "name": "Fel"
+      },
+      "key_cursordown": {
+        "name": "Le"
+      },
+      "key_cursorleft": {
+        "name": "Balra"
+      },
+      "key_cursorright": {
+        "name": "Jobbra"
+      },
+      "key_confirm": {
+        "name": "OK"
+      },
+      "key_next": {
+        "name": "Következő"
+      },
+      "key_previous": {
+        "name": "Előző"
+      },
+      "key_adjust": {
+        "name": "Kép- és hangbeállítások"
+      },
+      "key_watchtv": {
+        "name": "TV nézés"
+      },
+      "key_viewmode": {
+        "name": "Képmód"
+      },
+      "key_teletext": {
+        "name": "Teletext"
+      },
+      "key_subtitle": {
+        "name": "Felirat"
+      },
+      "key_channelstepup": {
+        "name": "Következő csatorna"
+      },
+      "key_channelstepdown": {
+        "name": "Előző csatorna"
+      },
+      "key_source": {
+        "name": "Bemenetválasztó"
+      },
+      "key_ambilightonoff": {
+        "name": "Ambilight váltása"
+      },
+      "key_playpause": {
+        "name": "Lejátszás / szünet"
+      },
+      "key_pause": {
+        "name": "Szünet"
+      },
+      "key_fastforward": {
+        "name": "Előretekerés"
+      },
+      "key_stop": {
+        "name": "Leállítás"
+      },
+      "key_rewind": {
+        "name": "Visszatekerés"
+      },
+      "key_record": {
+        "name": "Felvétel"
+      },
+      "key_online": {
+        "name": "Online"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Távirányító"
       }
     }
   },
@@ -68,6 +214,9 @@
     },
     "power_not_confirmed": {
       "message": "A TV még nem igazolta a kért tápállapotot. Újabb parancsot nem küldtünk."
+    },
+    "invalid_remote_command": {
+      "message": "Ismeretlen vagy nem támogatott távirányítógomb."
     }
   },
   "options": {

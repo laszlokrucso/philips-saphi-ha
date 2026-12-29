@@ -47,6 +47,152 @@
     "button": {
       "wake": {
         "name": "Turn on"
+      },
+      "power_off": {
+        "name": "Turn off"
+      },
+      "key_back": {
+        "name": "Back"
+      },
+      "key_find": {
+        "name": "Find"
+      },
+      "key_redcolour": {
+        "name": "RedColour"
+      },
+      "key_greencolour": {
+        "name": "GreenColour"
+      },
+      "key_yellowcolour": {
+        "name": "YellowColour"
+      },
+      "key_bluecolour": {
+        "name": "BlueColour"
+      },
+      "key_home": {
+        "name": "Home"
+      },
+      "key_volumeup": {
+        "name": "VolumeUp"
+      },
+      "key_volumedown": {
+        "name": "VolumeDown"
+      },
+      "key_mute": {
+        "name": "Mute"
+      },
+      "key_options": {
+        "name": "Options"
+      },
+      "key_dot": {
+        "name": "Dot"
+      },
+      "key_digit0": {
+        "name": "Digit0"
+      },
+      "key_digit1": {
+        "name": "Digit1"
+      },
+      "key_digit2": {
+        "name": "Digit2"
+      },
+      "key_digit3": {
+        "name": "Digit3"
+      },
+      "key_digit4": {
+        "name": "Digit4"
+      },
+      "key_digit5": {
+        "name": "Digit5"
+      },
+      "key_digit6": {
+        "name": "Digit6"
+      },
+      "key_digit7": {
+        "name": "Digit7"
+      },
+      "key_digit8": {
+        "name": "Digit8"
+      },
+      "key_digit9": {
+        "name": "Digit9"
+      },
+      "key_info": {
+        "name": "Info"
+      },
+      "key_cursorup": {
+        "name": "CursorUp"
+      },
+      "key_cursordown": {
+        "name": "CursorDown"
+      },
+      "key_cursorleft": {
+        "name": "CursorLeft"
+      },
+      "key_cursorright": {
+        "name": "CursorRight"
+      },
+      "key_confirm": {
+        "name": "Confirm"
+      },
+      "key_next": {
+        "name": "Next"
+      },
+      "key_previous": {
+        "name": "Previous"
+      },
+      "key_adjust": {
+        "name": "Adjust"
+      },
+      "key_watchtv": {
+        "name": "WatchTV"
+      },
+      "key_viewmode": {
+        "name": "Viewmode"
+      },
+      "key_teletext": {
+        "name": "Teletext"
+      },
+      "key_subtitle": {
+        "name": "Subtitle"
+      },
+      "key_channelstepup": {
+        "name": "ChannelStepUp"
+      },
+      "key_channelstepdown": {
+        "name": "ChannelStepDown"
+      },
+      "key_source": {
+        "name": "Source"
+      },
+      "key_ambilightonoff": {
+        "name": "AmbilightOnOff"
+      },
+      "key_playpause": {
+        "name": "PlayPause"
+      },
+      "key_pause": {
+        "name": "Pause"
+      },
+      "key_fastforward": {
+        "name": "FastForward"
+      },
+      "key_stop": {
+        "name": "Stop"
+      },
+      "key_rewind": {
+        "name": "Rewind"
+      },
+      "key_record": {
+        "name": "Record"
+      },
+      "key_online": {
+        "name": "Online"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Remote"
       }
     }
   },
@@ -68,6 +214,9 @@
     },
     "power_not_confirmed": {
       "message": "The TV has not confirmed the requested power state. No additional command was sent."
+    },
+    "invalid_remote_command": {
+      "message": "Unknown or unsupported remote key."
     }
   },
   "options": {

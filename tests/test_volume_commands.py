@@ -139,7 +139,7 @@ async def test_unimplemented_or_combined_writes_are_rejected(tv_server):
         for endpoint, body in [
             ("powerstate", {"powerstate": "Off"}),
             ("input/key", {"key": "Standby"}),
-            ("input/key", {"key": "Mute"}),
+            ("input/key", {"key": "FactoryReset"}),
             ("audio/volume", {"current": 20, "muted": False}),
             ("audio/volume", {"current": 999}),
         ]:
