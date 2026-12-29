@@ -1,0 +1,62 @@
+{
+  "title": "Philips SAPHI",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to a Philips SAPHI TV",
+        "description": "Keep the TV switched on. Supports local HTTP API 6 on port 1925 without pairing. Disable other automatic TV pollers before testing.",
+        "data": {
+          "host": "IP address or hostname"
+        }
+      },
+      "reconfigure": {
+        "title": "Change TV address",
+        "description": "The address must belong to the same TV. Keep it switched on during validation.",
+        "data": {
+          "host": "IP address or hostname"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Enter a local IP address or hostname without a URL, port or path.",
+      "cannot_connect": "Cannot communicate with the TV. Check its address and switch it on.",
+      "unsupported_profile": "This device does not provide the supported unpaired HTTP API 6 Linux profile or a required identifier/endpoint.",
+      "invalid_response": "The TV returned an unexpected response.",
+      "cooldown": "Communication is paused after a previous error. Wait before trying again.",
+      "different_device": "This address belongs to a different device identifier. No change was saved."
+    },
+    "abort": {
+      "already_configured": "This TV is already configured.",
+      "reconfigure_successful": "TV address updated."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "api_connectivity": {
+        "name": "API connectivity"
+      }
+    },
+    "sensor": {
+      "response_time": {
+        "name": "Last request duration"
+      },
+      "last_success": {
+        "name": "Last successful communication"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_volume_command": {
+      "message": "Invalid volume command. Use a level between 0 and 1, or a boolean mute value."
+    },
+    "tv_not_ready": {
+      "message": "Wait for a successful TV on-state update before controlling the volume."
+    },
+    "tv_busy": {
+      "message": "The TV is busy. Wait before sending more commands."
+    },
+    "command_failed": {
+      "message": "The TV command failed and its result may be unknown. It will not be automatically repeated."
+    }
+  }
+}

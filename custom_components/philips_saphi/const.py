@@ -1,0 +1,22 @@
+"""Protocol and integration constants; no Home Assistant dependencies."""
+
+DOMAIN = "philips_saphi"
+NAME = "Philips SAPHI"
+VERSION = "0.2.0"
+API_VERSION = 6
+PORT = 1925
+REQUEST_TIMEOUT = 5.0
+REQUEST_GAP = 0.5
+# The 60 second interval is the cadence verified during M0. Faster polling is
+# deliberately deferred until it has been tested with the actual client.
+POLL_INTERVAL = 60
+STANDBY_INTERVAL = 120
+BACKOFF = (60, 120, 300)
+MAX_RESPONSE_BYTES = 65536
+HISTORY_SIZE = 64
+PLATFORMS = ("media_player", "binary_sensor", "sensor")
+CONF_DEVICE_ID = "device_id"
+ALLOWED_ENDPOINTS = frozenset({"system", "powerstate", "audio/volume"})
+ALLOWED_WRITES = frozenset({"audio/volume", "input/key"})
+MAX_PENDING_COMMANDS = 8
+MAX_POWER_AGE = 120

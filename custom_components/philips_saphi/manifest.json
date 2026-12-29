@@ -1,0 +1,14 @@
+{
+  "domain": "philips_saphi",
+  "name": "Philips SAPHI",
+  "version": "0.2.0",
+  "config_flow": true,
+  "codeowners": ["@laszlokrucso"],
+  "documentation": "https://github.com/laszlokrucso/philips-saphi-ha",
+  "issue_tracker": "https://github.com/laszlokrucso/philips-saphi-ha/issues",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "categories": ["media_entertainment.tv_streaming"],
+  "connectivity": ["network"],
+  "requirements": []
+}

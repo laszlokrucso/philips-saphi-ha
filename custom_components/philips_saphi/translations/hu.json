@@ -1,0 +1,62 @@
+{
+  "title": "Philips SAPHI",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kapcsolódás Philips SAPHI TV-hez",
+        "description": "A TV legyen bekapcsolva. A helyi, párosítás nélküli HTTP API 6 profilt támogatja az 1925-ös porton. A teszt idejére állítsd le a többi automatikus TV-lekérdezést.",
+        "data": {
+          "host": "IP-cím vagy hostnév"
+        }
+      },
+      "reconfigure": {
+        "title": "TV-cím módosítása",
+        "description": "A címnek ugyanahhoz a TV-hez kell tartoznia. Az ellenőrzés alatt a TV legyen bekapcsolva.",
+        "data": {
+          "host": "IP-cím vagy hostnév"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Helyi IP-címet vagy hostnevet adj meg URL, port és elérési út nélkül.",
+      "cannot_connect": "A TV nem érhető el. Ellenőrizd a címét, és kapcsold be.",
+      "unsupported_profile": "Az eszköz nem biztosítja a támogatott, párosítás nélküli HTTP API 6 Linux profilt, vagy hiányzik egy szükséges azonosító/végpont.",
+      "invalid_response": "A TV nem a várt válaszformátumot adta.",
+      "cooldown": "Egy korábbi hiba miatt a kommunikáció szünetel. Várj az újabb próbával.",
+      "different_device": "A címen más eszközazonosító található. Nem mentettünk módosítást."
+    },
+    "abort": {
+      "already_configured": "Ez a TV már hozzá van adva.",
+      "reconfigure_successful": "A TV címe frissült."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "api_connectivity": {
+        "name": "API-kapcsolat"
+      }
+    },
+    "sensor": {
+      "response_time": {
+        "name": "Utolsó kérés időtartama"
+      },
+      "last_success": {
+        "name": "Utolsó sikeres kommunikáció"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_volume_command": {
+      "message": "Érvénytelen hangerőparancs. A hangerő 0 és 1 közötti szám, a némítás logikai érték lehet."
+    },
+    "tv_not_ready": {
+      "message": "A hangerővezérlés előtt várj a bekapcsolt TV állapotának sikeres frissítésére."
+    },
+    "tv_busy": {
+      "message": "A TV foglalt. Várj a további parancsok küldésével."
+    },
+    "command_failed": {
+      "message": "A TV-parancs hibával zárult, a végrehajtás eredménye bizonytalan lehet. A parancsot nem ismételjük meg automatikusan."
+    }
+  }
+}
